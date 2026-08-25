@@ -25,17 +25,18 @@ func NewSourceSwitch(primary *OutletValve, backup *OutletValve, seq *SequenceLog
 }
 
 func (s *SourceSwitch) SwitchToBackup(ctx context.Context) error {
-	if err := s.Primary.CloseOutlet(ctx); err != nil {
-		return err
-	}
-	s.Order = append(s.Order, "close-primary")
-	if err := s.Hold.VerifyHold(ctx, s.Order); err != nil {
-		return err
-	}
+	// 先开备路再断主路，保证切换期间供气连续，避免麻醉机因供气中断报警。
 	if err := s.Backup.OpenOutlet(ctx, 0.4); err != nil {
 		return err
 	}
 	s.Order = append(s.Order, "open-backup")
+	if err := s.Hold.VerifyHold(ctx, s.Order); err != nil {
+		return err
+	}
+	if err := s.Primary.CloseOutlet(ctx); err != nil {
+		return err
+	}
+	s.Order = append(s.Order, "close-primary")
 	return nil
 }
 
