@@ -55,6 +55,9 @@ func (b *ManifoldBank) Changeover(ctx context.Context, targetID string, level fl
 		return nil
 	}
 	b.ActiveID = targetID
+	if b.onChange != nil {
+		b.onChange(targetID, level)
+	}
 	return nil
 }
 

@@ -36,6 +36,7 @@ func (m *LevelMonitor) Activate(manifoldID string, level float64) {
 }
 
 func (m *LevelMonitor) OnChangeover(manifoldID string, level float64) {
+	m.BaseManifold = manifoldID
 	m.Baselines[manifoldID] = level
 }
 
