@@ -1,0 +1,27 @@
+package store
+
+type DensityStore struct {
+	Files     *FileStore
+	Table     map[float64]float64
+	Reference float64
+}
+
+func NewDensityStore(files *FileStore, reference float64) (*DensityStore, error) {
+	density := &DensityStore{
+		Files:     files,
+		Table:     map[float64]float64{},
+		Reference: reference,
+	}
+	var payload map[float64]float64
+	if err := files.ReadJSON("density.json", &payload); err != nil {
+		return nil, err
+	}
+	for temp, value := range payload {
+		density.Table[temp] = value
+	}
+	return density, nil
+}
+
+func (d *DensityStore) DensityAt(temp float64) float64 {
+	return d.Reference
+}
