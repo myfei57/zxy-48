@@ -17,9 +17,13 @@ func (s *Suppression) Confirm(source string, window time.Duration, at time.Time)
 }
 
 func (s *Suppression) IsSuppressed(source string, at time.Time) bool {
-	_, ok := s.expires[source]
+	expiry, ok := s.expires[source]
 	if !ok {
 		return false
 	}
-	return ok
+	if at.Before(expiry) {
+		return true
+	}
+	delete(s.expires, source)
+	return false
 }
